@@ -1,5 +1,6 @@
 certifi==2026.5.20
 charset-normalizer==3.4.7
+execnet==2.1.2
 greenlet==3.5.1
 idna==3.16
 iniconfig==2.3.0
@@ -15,6 +16,8 @@ pytest-base-url==2.1.0
 pytest-html==4.2.0
 pytest-metadata==3.1.1
 pytest-playwright==0.8.0
+pytest-rerunfailures==16.3
+pytest-xdist==3.8.0
 python-slugify==8.0.4
 requests==2.34.2
 text-unidecode==1.3
