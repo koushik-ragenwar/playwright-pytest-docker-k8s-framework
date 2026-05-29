@@ -1,0 +1,50 @@
+# docker-compose.yml
+
+# This is the Docker Compose file format version.
+version: "3.8"
+
+services:
+
+  # Our test runner service
+  tests:
+    # Build the image from our Dockerfile in the current directory
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Name the built image (optional but convenient)
+    image: qa-automation-framework:latest
+
+    # Environment variables — override Config defaults
+    # These values override os.getenv() defaults in config.py
+    environment:
+      - HEADLESS=true
+      - BROWSER=chromium
+      - BASE_URL=https://opensource-demo.orangehrmlive.com
+      - APP_USERNAME=Admin
+      - APP_PASSWORD=admin123
+      - PYTHONUNBUFFERED=1
+
+    # Volume mount — sync reports to your local machine
+    volumes:
+      - ./reports:/app/reports
+
+    # The command to run when this service starts.
+    # Overrides the CMD in Dockerfile.
+    command: pytest tests/ -v --tb=short
+
+  # A second service variant for smoke tests only
+  smoke-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: qa-automation-framework:latest
+    environment:
+      - HEADLESS=true
+      - BROWSER=chromium
+      - BASE_URL=https://opensource-demo.orangehrmlive.com
+      - APP_USERNAME=Admin
+      - APP_PASSWORD=admin123
+    volumes:
+      - ./reports:/app/reports
+    command: pytest tests/ -m smoke -v
