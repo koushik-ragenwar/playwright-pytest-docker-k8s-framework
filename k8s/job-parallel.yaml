@@ -1,0 +1,95 @@
+# k8s/job-parallel.yaml
+# Run smoke and regression tests in parallel as separate Jobs
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: qa-smoke-tests
+  namespace: qa-tests
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: smoke-runner
+          image: qa-automation-framework:latest
+
+          # Use local image if available, otherwise pull it.
+          # Better compatibility for Minikube development.
+          imagePullPolicy: IfNotPresent
+
+          command: ["pytest", "tests/", "-m", "smoke", "-v"]
+
+          envFrom:
+            - configMapRef:
+                name: qa-framework-config
+
+          env:
+            - name: APP_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: qa-automation-framework-secrets
+                  key: APP_USERNAME
+
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: qa-automation-framework-secrets
+                  key: APP_PASSWORD
+
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+
+---
+# The '---' separator lets you put multiple resources in one YAML file
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: qa-regression-tests
+  namespace: qa-tests
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: regression-runner
+          image: qa-automation-framework:latest
+
+          # Use local image if available, otherwise pull it.
+          # Better compatibility for Minikube development.
+          imagePullPolicy: IfNotPresent
+
+          command: ["pytest", "tests/", "-m", "regression", "-v"]
+
+          envFrom:
+            - configMapRef:
+                name: qa-framework-config
+
+          env:
+            - name: APP_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: qa-automation-framework-secrets
+                  key: APP_USERNAME
+
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: qa-automation-framework-secrets
+                  key: APP_PASSWORD
+
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"

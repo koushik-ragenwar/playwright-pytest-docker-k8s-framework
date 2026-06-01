@@ -1,0 +1,85 @@
+# k8s/job.yaml
+
+apiVersion: batch/v1    # Jobs live in the 'batch' API group
+kind: Job
+
+metadata:
+  name: qa-test-run
+  namespace: qa-tests
+  labels:
+    app: qa-framework
+    type: test-job
+
+spec:
+  # How many times to retry if the job fails.
+  # Set to 0 for CI — fail fast, don't retry silently.
+  backoffLimit: 0
+
+  # completions: how many Pods must succeed for the Job to be "done".
+  completions: 1
+
+  # parallelism: how many Pods run simultaneously.
+  # Set to 1 for now — we'll scale in the next section.
+  parallelism: 1
+
+  # Template for the Pod(s) this Job creates.
+  template:
+    metadata:
+      labels:
+        app: qa-framework
+        job-type: test-runner
+
+    spec:
+      # restartPolicy for Jobs must be 'Never' or 'OnFailure'.
+      # 'Never' means: if a Pod fails, don't restart it —
+      # let the Job handle retry logic via backoffLimit.
+      restartPolicy: Never
+
+      containers:
+        - name: test-runner
+
+          # The Docker image we built in Module 5.
+          # In a real pipeline, this would be pushed to a registry
+          # like DockerHub or AWS ECR. For Minikube, we use the
+          # local image (see step below on loading the image).
+          image: qa-automation-framework:latest
+
+          # imagePullPolicy: IfNotPresent means:
+          # use local image if available, otherwise pull it.
+          # Better for local Minikube development.
+          imagePullPolicy: IfNotPresent
+
+          # The command that runs inside the container.
+          # Overrides the CMD in our Dockerfile.
+          command: ["pytest", "tests/", "-v", "--tb=short", "-m", "smoke"]
+
+          # Load environment variables from our ConfigMap.
+          envFrom:
+            - configMapRef:
+                name: qa-framework-config
+
+          # Load sensitive env vars from our Secret.
+          env:
+            - name: APP_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: qa-automation-framework-secrets
+                  key: APP_USERNAME
+
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: qa-automation-framework-secrets
+                  key: APP_PASSWORD
+
+          # Resource limits — prevent one Pod from consuming
+          # all node resources and starving other Pods.
+          resources:
+            requests:
+              # Guaranteed minimum allocation
+              memory: "512Mi"    # 512 megabytes
+              cpu: "500m"        # 500 millicores = 0.5 CPU core
+            limits:
+              # Hard maximum — Pod is killed if it exceeds this
+              memory: "1Gi"      # 1 gigabyte
+              cpu: "1000m"       # 1 full CPU core

@@ -1,0 +1,19 @@
+# k8s/namespace.yaml
+
+# apiVersion tells Kubernetes which API group handles this resource.
+# 'v1' is the core API — covers Pods, Namespaces, Services, etc.
+apiVersion: v1
+
+# kind is what type of resource we're creating.
+kind: Namespace
+
+# metadata holds identifying information about this resource.
+metadata:
+  # The name of our namespace — all our QA resources live here.
+  # Using a dedicated namespace keeps QA isolated from other teams.
+  name: qa-tests
+
+  # Labels are key-value tags. Used for filtering and selection.
+  labels:
+    purpose: qa-automation
+    team: qa

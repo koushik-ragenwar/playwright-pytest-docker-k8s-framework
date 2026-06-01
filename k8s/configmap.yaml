@@ -1,0 +1,21 @@
+# k8s/configmap.yaml
+
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: qa-automation-framework-config
+  # Every resource that belongs to our namespace must declare it here.
+  namespace: qa-tests
+  labels:
+    app: qa-automation-framework
+
+# 'data' holds your key-value configuration pairs.
+# These become environment variables inside the Pod.
+data:
+  BASE_URL: "https://opensource-demo.orangehrmlive.com"
+  HEADLESS: "true"
+  BROWSER: "chromium"
+  SLOW_MO: "0"
+  DEFAULT_TIMEOUT: "30000"
+  PYTHONUNBUFFERED: "1"
